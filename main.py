@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱
+# '두근두근 급식실' 스트림릿 앱 (메뉴 그림 추가 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -13,22 +13,23 @@ st.title("두근두근 급식실")
 # 3. 날짜 안내
 st.subheader("12월 3일(목) 점심 메뉴")
 
-# 4. 메뉴 목록 (리스트에 문자열로 저장)
-menus = [
-    "친환경잡곡밥",
-    "꿀호떡",
-    "설렁탕",
-    "고등어무조림",
-    "시금치나물",
-    "미트볼데리야끼볶음",
-    "배추김치",
-]
+# 4. 메뉴 이름과 그림 주소를 짝지어 저장 (딕셔너리)
+# "메뉴 이름": "그림 주소" 형태예요.
+menu_images = {
+    "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
+    "꿀호떡": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
+    "설렁탕": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
+    "고등어무조림": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
+    "시금치나물": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
+    "미트볼데리야끼볶음": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
+    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
+}
 
 # 5. 하트 수 저장 공간 만들기
 # session_state는 버튼을 눌러 화면이 새로 실행되어도 값을 기억해 주는 저장소예요.
 # 처음 실행할 때만 메뉴마다 하트 수를 0으로 만들어 둡니다.
 if "hearts" not in st.session_state:
-    st.session_state["hearts"] = {menu: 0 for menu in menus}
+    st.session_state["hearts"] = {menu: 0 for menu in menu_images}
 
 
 # 6. 버튼을 눌렀을 때 실행될 함수
@@ -37,12 +38,16 @@ def add_heart(menu_name):
     st.session_state["hearts"][menu_name] += 1
 
 
-# 7. 메뉴를 한 줄씩 보여 주고, 옆에 하트 버튼 달기
-for menu in menus:
-    # 화면을 두 칸(메뉴 이름 / 버튼)으로 나눕니다. 비율은 3:1
-    col_name, col_button = st.columns([3, 1])
+# 7. 메뉴를 한 줄씩 보여 주고, 왼쪽에 그림, 오른쪽에 하트 버튼 달기
+for menu, image_url in menu_images.items():
+    # 화면을 세 칸(그림 / 메뉴 이름 / 버튼)으로 나눕니다. 비율은 1:2:1
+    col_image, col_name, col_button = st.columns([1, 2, 1], vertical_alignment="center")
 
-    # 왼쪽 칸: 메뉴 이름 글자로 보여주기
+    # 왼쪽 칸: 메뉴 그림 보여주기
+    with col_image:
+        st.image(image_url, use_container_width=True)
+
+    # 가운데 칸: 메뉴 이름 글자로 보여주기
     with col_name:
         st.write(menu)
 
