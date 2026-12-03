@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (빨간 풍선 배경 + 하트 순위 정렬 버전)
+# '두근두근 급식실' 스트림릿 앱 (메뉴 영어 이름 추가 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -24,27 +24,23 @@ for i in range(balloon_count):
     ).format(left, size, int(size * 1.2), duration, delay)
 
 # 3. CSS로 배경과 풍선 움직임 꾸미기
-# 주의: st.markdown 안의 HTML/CSS에는 빈 줄을 넣지 마세요. (빈 줄이 있으면 코드로 보일 수 있어요)
+# 주의: st.markdown 안의 HTML/CSS에는 빈 줄을 넣지 마세요.
 css = (
     "<style>"
-    # 배경: 연한 크림색 (빨간 풍선이 잘 보이도록)
     ".stApp{background:#FFF8F0;}"
-    # 풍선 모양: 빨간색, 위에서 아래로 내려오는 움직임
     ".balloon{position:fixed;top:-80px;background:#E53935;"
     "border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;"
     "opacity:0.85;pointer-events:none;z-index:0;"
     "animation-name:fall;animation-iteration-count:infinite;"
     "animation-timing-function:linear;}"
-    # 풍선 아래 매듭
     ".balloon::after{content:'';position:absolute;bottom:-6px;left:50%;"
     "margin-left:-5px;border-left:5px solid transparent;"
     "border-right:5px solid transparent;border-top:8px solid #E53935;}"
-    # 위에서 아래로 내려오는 규칙
     "@keyframes fall{from{top:-80px;}to{top:105vh;}}"
     "</style>"
 )
 
-# CSS와 풍선을 화면에 적용 (HTML을 넣으려면 unsafe_allow_html=True가 필요해요)
+# CSS와 풍선을 화면에 적용
 st.markdown(css + balloon_html, unsafe_allow_html=True)
 
 # 4. 앱 제목
@@ -53,21 +49,43 @@ st.title("두근두근 급식실")
 # 5. 날짜 안내
 st.subheader("12월 3일(목) 점심 메뉴")
 
-# 6. 메뉴 이름과 그림 주소를 짝지어 저장 (딕셔너리)
-menu_images = {
-    "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
-    "꿀호떡": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
-    "설렁탕": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
-    "고등어무조림": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
-    "시금치나물": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
-    "미트볼데리야끼볶음": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
-    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
+# 6. 메뉴 정보를 저장 (딕셔너리 안에 딕셔너리)
+# "한국어 메뉴 이름": {"image": 그림 주소, "english": 영어 이름} 형태예요.
+menu_info = {
+    "친환경잡곡밥": {
+        "image": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
+        "english": "Eco-friendly Multigrain Rice",
+    },
+    "꿀호떡": {
+        "image": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
+        "english": "Honey Hotteok (Sweet Pancake)",
+    },
+    "설렁탕": {
+        "image": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
+        "english": "Seolleongtang (Ox Bone Soup)",
+    },
+    "고등어무조림": {
+        "image": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
+        "english": "Braised Mackerel with Radish",
+    },
+    "시금치나물": {
+        "image": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
+        "english": "Seasoned Spinach",
+    },
+    "미트볼데리야끼볶음": {
+        "image": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
+        "english": "Stir-fried Teriyaki Meatballs",
+    },
+    "배추김치": {
+        "image": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
+        "english": "Napa Cabbage Kimchi",
+    },
 }
 
 # 7. 하트 수 저장 공간 만들기
 # session_state는 화면이 새로 실행되어도 값을 기억해 주는 저장소예요.
 if "hearts" not in st.session_state:
-    st.session_state["hearts"] = {menu: 0 for menu in menu_images}
+    st.session_state["hearts"] = {menu: 0 for menu in menu_info}
 
 
 # 8. 버튼을 눌렀을 때 실행될 함수
@@ -83,20 +101,22 @@ def get_neg_heart(menu_name):
     return -st.session_state["hearts"][menu_name]
 
 
-sorted_names = sorted(menu_images.keys(), key=get_neg_heart)
+sorted_names = sorted(menu_info.keys(), key=get_neg_heart)
 
 # 10. 정렬된 순서대로 한 줄씩 보여 주기 (그림 / 메뉴 이름 / 하트 버튼)
 for menu in sorted_names:
-    image_url = menu_images[menu]
+    image_url = menu_info[menu]["image"]
+    english_name = menu_info[menu]["english"]
     col_image, col_name, col_button = st.columns([1, 2, 1])
 
-    # 왼쪽 칸: 메뉴 그림 (width는 그림 크기, 단위는 픽셀)
+    # 왼쪽 칸: 메뉴 그림
     with col_image:
         st.image(image_url, width=100)
 
-    # 가운데 칸: 메뉴 이름
+    # 가운데 칸: 한국어 메뉴 이름(굵게) + 영어 이름(작은 글씨)
     with col_name:
-        st.write(menu)
+        st.markdown("**{}**".format(menu))
+        st.caption(english_name)
 
     # 오른쪽 칸: 하트 버튼 (버튼에 현재 하트 수가 보임)
     with col_button:
